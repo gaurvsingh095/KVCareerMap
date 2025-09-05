@@ -1,0 +1,448 @@
+{
+  "interests": [
+    {"id":"i-coding","label":"Coding & Tech","color":"#60a5fa","desc":"Programming, AI, apps, games, cybersecurity."},
+    {"id":"i-electronics","label":"Electronics & IoT","color":"#38bdf8","desc":"Circuits, embedded, robotics hardware."},
+    {"id":"i-bio","label":"Biology & Life Sci","color":"#34d399","desc":"Cells, genetics, ecosystems, biotech."},
+    {"id":"i-chem","label":"Chemistry & Materials","color":"#fb7185","desc":"Reactions, materials, batteries, polymers."},
+    {"id":"i-earth","label":"Earth & Environment","color":"#f59e0b","desc":"Geology, water, climate, resources, mining."},
+    {"id":"i-space","label":"Space & Physics","color":"#a78bfa","desc":"Space missions, astrophysics, instrumentation."},
+    {"id":"i-eng","label":"Engineering & Design","color":"#f472b6","desc":"Product, mechanical, civil, manufacturing."},
+    {"id":"i-math","label":"Mathematics & Logic","color":"#22d3ee","desc":"Pure math, stats, optimization, cryptography."},
+    {"id":"i-health","label":"Medicine & Health Tech","color":"#84cc16","desc":"Public health, biomedical, bioinformatics."},
+    {"id":"i-ux","label":"Product, UX & Data","color":"#f97316","desc":"User research, product strategy, data products."}
+  ],
+
+  "map": {
+    "i-coding": {
+      "majors": [
+        {
+          "id": "m-cs",
+          "label": "Computer Science",
+          "desc": "Software + theory + systems.",
+          "hs_courses": ["AP CS","Calculus","Physics"],
+          "skills": ["Python","Algorithms","Operating Systems","Databases","Distributed Systems"],
+          "careers": [
+            {
+              "id": "c-swe",
+              "label": "Software Engineer",
+              "desc": "Build and ship software across stacks.",
+              "skills": ["JavaScript/TypeScript","APIs","SQL/NoSQL","Cloud"],
+              "growth_pct": "+25% decade",
+              "jobs": [
+                {"id":"j-fe","label":"Frontend Developer","desc":"UI, accessibility, SPA frameworks"},
+                {"id":"j-be","label":"Backend Developer","desc":"APIs, microservices, scaling"},
+                {"id":"j-full","label":"Full-Stack Engineer","desc":"End-to-end product features"},
+                {"id":"j-mobile","label":"Mobile Developer","desc":"iOS/Android apps"},
+                {"id":"j-cloud","label":"Cloud Engineer","desc":"Infra-as-code, CI/CD"}
+              ],
+              "related": ["c-prod","c-ux"]
+            },
+            {
+              "id": "c-ml",
+              "label": "AI / ML Engineer",
+              "desc": "Design, train, and deploy ML systems.",
+              "skills": ["Python","PyTorch/TensorFlow","Vector DBs","MLOps"],
+              "salary_mid": "$145k",
+              "jobs": [
+                {"id":"j-ml","label":"ML Engineer","desc":"Model training & pipelines"},
+                {"id":"j-ds","label":"Data Scientist","desc":"Modeling, experimentation"},
+                {"id":"j-mlops","label":"MLOps Engineer","desc":"Serving, monitoring"},
+                {"id":"j-nlp","label":"NLP Engineer","desc":"LLMs, retrieval, evaluation"},
+                {"id":"j-vision","label":"CV Engineer","desc":"Detection, tracking, 3D"}
+              ],
+              "related": ["c-robotics","c-astro-data"]
+            },
+            {
+              "id": "c-cyber",
+              "label": "Cybersecurity",
+              "desc": "Defend systems and data.",
+              "skills": ["Linux","Networking","Threat Modeling","Red/Blue team"],
+              "jobs": [
+                {"id":"j-soc","label":"SOC Analyst"},
+                {"id":"j-pt","label":"Penetration Tester"},
+                {"id":"j-ir","label":"Incident Responder"},
+                {"id":"j-gsec","label":"GRC Analyst"}
+              ],
+              "related": ["c-cloud"]
+            },
+            {
+              "id": "c-game",
+              "label": "Game Developer",
+              "desc": "Gameplay, engines, tools.",
+              "skills": ["C++","Unreal/Unity","Rendering"],
+              "jobs": [
+                {"id":"j-gameplay","label":"Gameplay Programmer"},
+                {"id":"j-tools","label":"Tools Programmer"},
+                {"id":"j-techart","label":"Technical Artist"}
+              ],
+              "related": ["c-graphics"]
+            }
+          ]
+        },
+        {
+          "id":"m-data",
+          "label":"Data Science",
+          "desc":"Inference, ML, causal & product analytics.",
+          "hs_courses":["AP Stats","AP CS","Calculus"],
+          "skills":["Python","Pandas","SQL","Experimentation","Bayes"],
+          "careers":[
+            {
+              "id":"c-data",
+              "label":"Data Scientist",
+              "jobs":[
+                {"id":"j-da","label":"Data Analyst"},
+                {"id":"j-de","label":"Data Engineer"},
+                {"id":"j-analyt","label":"Analytics Engineer"},
+                {"id":"j-mlprod","label":"Applied Scientist"}
+              ],
+              "related":["c-astro-data","c-env-analyst"]
+            }
+          ]
+        },
+        {
+          "id":"m-is",
+          "label":"Information Systems",
+          "desc":"Business + tech implementation.",
+          "skills":["SQL","ETL","Stakeholder mgmt"],
+          "careers":[
+            {
+              "id":"c-prod",
+              "label":"Product Manager",
+              "jobs":[
+                {"id":"j-apm","label":"Associate PM"},
+                {"id":"j-tpm","label":"Technical PM"},
+                {"id":"j-gpm","label":"Growth PM"}
+              ],
+              "related":["c-ux","c-swe"]
+            }
+          ]
+        }
+      ]
+    },
+
+    "i-electronics": {
+      "majors": [
+        {
+          "id":"m-ece",
+          "label":"Electrical & Computer Eng (ECE)",
+          "desc":"Signals, embedded, chips.",
+          "skills":["C","Embedded","DSP","FPGA"],
+          "careers":[
+            {
+              "id":"c-embedded","label":"Embedded Systems Engineer",
+              "jobs":[
+                {"id":"j-firmware","label":"Firmware Engineer"},
+                {"id":"j-iot","label":"IoT Engineer"},
+                {"id":"j-autosw","label":"Automotive SW Engineer"}
+              ]
+            },
+            {
+              "id":"c-hw","label":"Hardware Design (VLSI)",
+              "jobs":[
+                {"id":"j-rtl","label":"RTL / FPGA Engineer"},
+                {"id":"j-asic","label":"ASIC Design Engineer"},
+                {"id":"j-pd","label":"Physical Design Engineer"}
+              ]
+            }
+          ]
+        },
+        {
+          "id":"m-robotics","label":"Robotics","desc":"Mechatronics, control, autonomy.",
+          "skills":["ROS","C++","Controls","Perception"],
+          "careers":[
+            {
+              "id":"c-robotics","label":"Robotics Engineer",
+              "jobs":[
+                {"id":"j-robot-tech","label":"Robotics Technician"},
+                {"id":"j-autonomy","label":"Autonomy Engineer"},
+                {"id":"j-perception","label":"Perception Engineer"},
+                {"id":"j-slam","label":"SLAM Engineer"}
+              ],
+              "related":["c-ml","c-aero"]
+            }
+          ]
+        }
+      ]
+    },
+
+    "i-bio": {
+      "majors": [
+        {
+          "id":"m-bio","label":"Biology","desc":"Life sciences fundamentals.",
+          "skills":["Wetlab","Stats","Literature review"],
+          "careers":[
+            {"id":"c-bio-research","label":"Research Scientist","jobs":[
+              {"id":"j-lab","label":"Research Assistant"},
+              {"id":"j-field","label":"Field Technician"},
+              {"id":"j-lims","label":"LIMS Associate"}
+            ],"related":["c-bme","c-bioinfo"]}
+          ]
+        },
+        {
+          "id":"m-biotech","label":"Biotechnology","desc":"Applying bio to products.",
+          "skills":["GMP","QC/QA","Bioprocess"],
+          "careers":[
+            {"id":"c-bio-tech","label":"Biotech Engineer","jobs":[
+              {"id":"j-bio-mfg","label":"Bioprocess Technician"},
+              {"id":"j-qc","label":"QC/QA Associate"},
+              {"id":"j-psup","label":"Production Support Engineer"}
+            ]}
+          ]
+        },
+        {
+          "id":"m-bme","label":"Biomedical Engineering","desc":"Devices & diagnostics.",
+          "skills":["CAD","Signal processing","Regulatory"],
+          "careers":[
+            {"id":"c-bme","label":"Biomedical Engineer","jobs":[
+              {"id":"j-med-dev","label":"Medical Device Designer"},
+              {"id":"j-reg","label":"Regulatory Affairs Associate"},
+              {"id":"j-clin","label":"Clinical Engineer"}
+            ],"related":["c-bioinfo"]}
+          ]
+        }
+      ]
+    },
+
+    "i-chem": {
+      "majors": [
+        {
+          "id":"m-chem","label":"Chemistry","desc":"Reactions & analysis.",
+          "skills":["Titration","Spectroscopy","Chromatography"],
+          "careers":[
+            {"id":"c-chemist","label":"Chemist","jobs":[
+              {"id":"j-labtech","label":"Lab Tech"},
+              {"id":"j-qa","label":"QA Chemist"},
+              {"id":"j-analchem","label":"Analytical Chemist"}
+            ],"related":["c-mateng","c-metallurgy"]}
+          ]
+        },
+        {
+          "id":"m-matsci","label":"Materials Science","desc":"Materials, batteries, semiconductors.",
+          "skills":["Characterization","Electrochemistry"],
+          "careers":[
+            {"id":"c-mateng","label":"Materials Engineer","jobs":[
+              {"id":"j-mat","label":"Materials Technologist"},
+              {"id":"j-battery","label":"Battery Engineer"},
+              {"id":"j-failure","label":"Failure Analysis Engineer"}
+            ],"related":["c-metallurgy"]}
+          ]
+        },
+        {
+          "id":"m-met","label":"Metallurgical Engineering","desc":"Metals, extraction, processing.",
+          "skills":["Thermodynamics","Process control","Pyro/Hydromet"],
+          "careers":[
+            {"id":"c-metallurgy","label":"Metallurgical Engineer","jobs":[
+              {"id":"j-met","label":"Metallurgy Technician"},
+              {"id":"j-smelt","label":"Smelting Engineer"},
+              {"id":"j-refine","label":"Refinery Process Engineer"}
+            ],"related":["c-mining","c-env"]}
+          ]
+        }
+      ]
+    },
+
+    "i-earth": {
+      "majors": [
+        {
+          "id":"m-geo","label":"Geology / Geoscience","desc":"Rocks, minerals, mapping.",
+          "skills":["Fieldwork","Petrology","GIS"],
+          "careers":[
+            {"id":"c-geo","label":"Geologist","jobs":[
+              {"id":"j-core","label":"Core Logger"},
+              {"id":"j-explore","label":"Exploration Geologist"},
+              {"id":"j-gis","label":"GIS Analyst"},
+              {"id":"j-hydro","label":"Hydrogeology Assistant"}
+            ],"related":["c-mining","c-env"]}
+          ]
+        },
+        {
+          "id":"m-mining","label":"Mining Engineering","desc":"Mine planning, drilling, haulage.",
+          "skills":["Mine Planning","Ventilation","Simulation"],
+          "careers":[
+            {"id":"c-mining","label":"Mine Engineer","jobs":[
+              {"id":"j-plan","label":"Mine Planner"},
+              {"id":"j-dbe","label":"Drill & Blast Engineer"},
+              {"id":"j-ahs","label":"Autonomous Haulage (AHS) Engineer"},
+              {"id":"j-vent","label":"Ventilation Engineer"},
+              {"id":"j-geotech","label":"Geotechnical Engineer"}
+            ],"related":["c-metallurgy","c-env"]},
+            {"id":"c-hse","label":"HSE / Risk (Mining)","jobs":[
+              {"id":"j-hse","label":"HSE Specialist"},
+              {"id":"j-risk","label":"Risk Analyst"}
+            ],"related":["c-env"]}
+          ]
+        },
+        {
+          "id":"m-env","label":"Environmental Engineering","desc":"Water, air, sustainability.",
+          "skills":["EHS","Water Treatment","Remediation"],
+          "careers":[
+            {"id":"c-env","label":"Environmental Engineer","jobs":[
+              {"id":"j-ehs","label":"EHS Specialist"},
+              {"id":"j-rem","label":"Remediation Engineer"},
+              {"id":"j-wq","label":"Water Quality Engineer"}
+            ],"related":["c-env-analyst"]},
+            {"id":"c-env-analyst","label":"Environmental Data Analyst","jobs":[
+              {"id":"j-env-da","label":"Environmental Analyst"}
+            ],"related":["c-data"]}
+          ]
+        }
+      ]
+    },
+
+    "i-space": {
+      "majors": [
+        {
+          "id":"m-phys","label":"Physics","desc":"Fundamental science.",
+          "skills":["Modeling","Computation","Instrumentation"],
+          "careers":[
+            {"id":"c-research-phys","label":"Research Physicist","jobs":[
+              {"id":"j-labtech","label":"Lab Technician"},
+              {"id":"j-comp","label":"Computational Physicist"}
+            ]}
+          ]
+        },
+        {
+          "id":"m-aero","label":"Aerospace Engineering","desc":"Aircraft & spacecraft.",
+          "skills":["Aerodynamics","Avionics","Structures"],
+          "careers":[
+            {"id":"c-aero","label":"Aerospace Engineer","jobs":[
+              {"id":"j-flight","label":"Flight Test Engineer"},
+              {"id":"j-avionics","label":"Avionics Engineer"},
+              {"id":"j-gdn","label":"Guidance & Navigation Engineer"}
+            ],"related":["c-astro-data","c-robotics"]},
+            {"id":"c-mission","label":"Mission Analyst","jobs":[{"id":"j-mission","label":"Mission Planner"}]}
+          ]
+        },
+        {
+          "id":"m-astro","label":"Astrophysics","desc":"Universe & data.",
+          "skills":["Python","Statistics","Signal Processing"],
+          "careers":[
+            {"id":"c-astro","label":"Astrophysicist","jobs":[{"id":"j-data-astro","label":"Astronomy Data Analyst"}],"related":["c-data"]},
+            {"id":"c-astro-data","label":"Space Data Scientist","jobs":[{"id":"j-sat","label":"Satellite Data Analyst"}],"related":["c-data"]}
+          ]
+        }
+      ]
+    },
+
+    "i-eng": {
+      "majors": [
+        {
+          "id":"m-mech","label":"Mechanical Engineering","desc":"Machines, thermodynamics.",
+          "skills":["CAD","FEA","Mechanisms"],
+          "careers":[
+            {"id":"c-mech-design","label":"Product Design Engineer","jobs":[
+              {"id":"j-cad","label":"CAD Designer"},
+              {"id":"j-mechat","label":"Mechatronics Engineer"},
+              {"id":"j-test","label":"Test Engineer"}
+            ],"related":["c-robotics","c-prod"]},
+            {"id":"c-mfg","label":"Manufacturing Engineer","jobs":[
+              {"id":"j-mfg","label":"Process Engineer"},
+              {"id":"j-lean","label":"Lean Engineer"},
+              {"id":"j-qa-mfg","label":"Manufacturing Quality Engineer"}
+            ]}
+          ]
+        },
+        {
+          "id":"m-civil","label":"Civil Engineering","desc":"Structures & infrastructure.",
+          "skills":["Statics","Concrete","Geotech"],
+          "careers":[
+            {"id":"c-struct","label":"Structural Engineer","jobs":[
+              {"id":"j-site","label":"Site Engineer"},
+              {"id":"j-bim","label":"BIM Modeler"},
+              {"id":"j-inspect","label":"Structural Inspector"}
+            ]}
+          ]
+        },
+        {
+          "id":"m-ie","label":"Industrial Engineering","desc":"Optimization and operations.",
+          "skills":["Simulation","Supply Chain","Stochastic processes"],
+          "careers":[
+            {"id":"c-ops","label":"Operations Engineer","jobs":[
+              {"id":"j-ops","label":"Ops Analyst"},
+              {"id":"j-supply","label":"Supply Chain Analyst"},
+              {"id":"j-ppm","label":"Production Planner"}
+            ],"related":["c-prod"]}
+          ]
+        }
+      ]
+    },
+
+    "i-math": {
+      "majors": [
+        {
+          "id":"m-math","label":"Mathematics","desc":"Pure & applied math.",
+          "skills":["Proofs","Optimization","Numerical Methods"],
+          "careers":[
+            {"id":"c-mathres","label":"Mathematician","jobs":[{"id":"j-edu","label":"Math Educator"},{"id":"j-quant","label":"Quantitative Analyst"}]},
+            {"id":"c-crypto","label":"Cryptography","jobs":[{"id":"j-crypto","label":"Crypto Engineer"},{"id":"j-secproto","label":"Security Protocol Engineer"}],"related":["c-cyber"]}
+          ]
+        },
+        {
+          "id":"m-stats","label":"Statistics","desc":"Inference, design, causality.",
+          "skills":["R","Python","Causal Inference","A/B Testing"],
+          "careers":[
+            {"id":"c-stat","label":"Statistician","jobs":[
+              {"id":"j-analyst","label":"Data Analyst"},
+              {"id":"j-biostat","label":"Biostatistician"},
+              {"id":"j-econ","label":"Econometrician"}
+            ],"related":["c-data"]}
+          ]
+        }
+      ]
+    },
+
+    "i-health": {
+      "majors": [
+        {
+          "id":"m-bioinfo","label":"Bioinformatics","desc":"Data + biology.",
+          "skills":["Python","Genomics","Pipelines"],
+          "careers":[
+            {"id":"c-bioinfo","label":"Bioinformatics Scientist","jobs":[
+              {"id":"j-bioinfo","label":"Bioinfo Analyst"},
+              {"id":"j-ngs","label":"NGS Specialist"},
+              {"id":"j-variant","label":"Variant Analyst"}
+            ],"related":["c-data","c-bme"]}
+          ]
+        },
+        {
+          "id":"m-publichealth","label":"Public Health","desc":"Population health & policy.",
+          "skills":["Epidemiology","Surveillance","Biostats"],
+          "careers":[
+            {"id":"c-epi","label":"Epidemiologist","jobs":[
+              {"id":"j-epi","label":"Epi Analyst"},
+              {"id":"j-surv","label":"Surveillance Officer"},
+              {"id":"j-prog","label":"Program Evaluator"}
+            ],"related":["c-data"]}
+          ]
+        }
+      ]
+    },
+
+    "i-ux": {
+      "majors": [
+        {
+          "id":"m-hci","label":"Human-Computer Interaction","desc":"UX research & design.",
+          "skills":["Figma","Usability","Design Systems"],
+          "careers":[
+            {"id":"c-ux","label":"UX Designer / Researcher","jobs":[
+              {"id":"j-ux","label":"UX/UI Designer"},
+              {"id":"j-uxr","label":"UX Researcher"},
+              {"id":"j-ixd","label":"Interaction Designer"}
+            ],"related":["c-prod"]}
+          ]
+        },
+        {
+          "id":"m-biz","label":"Business Analytics / IS","desc":"Data + strategy.",
+          "skills":["SQL","Dashboards","KPIs"],
+          "careers":[
+            {"id":"c-prod","label":"Product Manager","jobs":[
+              {"id":"j-apm","label":"Associate PM"},
+              {"id":"j-gpm","label":"Growth PM"},
+              {"id":"j-pl","label":"Platform PM"}
+            ],"related":["c-swe","c-data"]}
+          ]
+        }
+      ]
+    }
+  }
+}

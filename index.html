@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KeyVoid – STEM Career Explorer</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Cytoscape + layouts -->
+  <script src="https://unpkg.com/cytoscape@3.26.0/dist/cytoscape.min.js"></script>
+  <script src="https://unpkg.com/dagre@0.8.5/dist/dagre.min.js"></script>
+  <script src="https://unpkg.com/cytoscape-dagre@2.5.0/cytoscape-dagre.js"></script>
+
+  <style>
+    :root{
+      --kv-bg:#0a0c11; --kv-surface:#10141c; --kv-ink:#f8fafc; --kv-muted:#cbd5e1;
+      --kv-gold:#f8d26a; --kv-gold2:#f4b942; --kv-border:#ffffff1a;
+    }
+    html,body{height:100%}
+    body{background:var(--kv-bg); color:var(--kv-ink)}
+    .glass{background:linear-gradient(180deg,#ffffff10,#ffffff05); backdrop-filter:blur(8px); border:1px solid var(--kv-border)}
+    .btn{padding:.6rem .9rem;border-radius:.8rem;background:#111827;border:1px solid var(--kv-border);font-weight:600}
+    .btn-primary{background:linear-gradient(135deg,var(--kv-gold),var(--kv-gold2)); color:#1b1403; border:none}
+    .tag{display:inline-flex;align-items:center;gap:.4rem;font-size:.72rem;font-weight:700;padding:.35rem .6rem;border-radius:9999px;background:#ffffff12;border:1px solid var(--kv-border)}
+    .chip{display:inline-flex;align-items:center;gap:.25rem;font-size:.7rem;padding:.25rem .5rem;border-radius:.6rem;background:#ffffff12;border:1px solid var(--kv-border)}
+    .cy-container{ height: calc(100vh - 190px); min-height: 560px; }
+    .legend-dot{ width:10px; height:10px; border-radius:9999px; display:inline-block; margin-right:6px }
+    .kbd{ padding:.15rem .35rem; border-radius:.35rem; background:#ffffff14; border:1px solid var(--kv-border); font-size:.72rem }
+    /* Dark select */
+    select, option{ background:#0d121a !important; color:#fefce8 !important; }
+    select{ border:1px solid var(--kv-border) !important; border-radius:.75rem !important; padding:.6rem .8rem !important; }
+    /* Tooltip */
+    #tooltip{ position:fixed; z-index:50; max-width:320px; pointer-events:none; display:none }
+    /* Scrollbar */
+    *::-webkit-scrollbar { width: 10px; height:10px }
+    *::-webkit-scrollbar-thumb { background:#2b3140; border-radius:8px }
+    *::-webkit-scrollbar-track { background:#0c1118 }
+  </style>
+</head>
+<body class="font-[Inter]">
+  <header class="p-5">
+    <div class="max-w-7xl mx-auto flex flex-col gap-4">
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center font-black text-[#1b1403]" style="background:linear-gradient(135deg,var(--kv-gold),var(--kv-gold2));">KV</div>
+          <div>
+            <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">KeyVoid <span class="text-[13px] font-black px-2 py-1 rounded-md ml-2" style="color:#1b1403;background:linear-gradient(135deg,var(--kv-gold),var(--kv-gold2));">STEM Explorer</span></h1>
+            <p class="opacity-80 text-sm md:text-base">Explore pathways: <span class="tag">Interests → Majors → Careers → Jobs</span>. No forms. No reports. Just discovery.</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 items-center">
+          <input id="searchInput" class="bg-white/5 border border-white/10 rounded-xl px-3 py-2 w-56" placeholder="Type to find a node… (⌘/Ctrl+K)" />
+          <button id="clearSearchBtn" class="btn">Clear</button>
+          <select id="layoutSelect" class="min-w-[180px]">
+            <option value="breadthfirst">Layout: Breadthfirst</option>
+            <option value="dagre" selected>Layout: Dagre</option>
+            <option value="cose">Layout: CoSE</option>
+          </select>
+          <button id="expandAllBtn" class="btn">Expand All</button>
+          <button id="collapseAllBtn" class="btn">Collapse All</button>
+          <button id="resetGraphBtn" class="btn">Reset</button>
+          <button id="exportPNGBtn" class="btn btn-primary">Export PNG</button>
+        </div>
+      </div>
+
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-9 p-3 rounded-2xl glass">
+          <div class="flex items-center justify-between pb-2">
+            <div class="flex items-center gap-2">
+              <span class="tag">Flowchart</span>
+              <span class="text-xs opacity-70">Click to expand • <span class="kbd">Shift</span>+Click to collapse • <span class="kbd">F</span> Focus mode</span>
+            </div>
+            <div class="text-xs opacity-70 hidden md:block">Tips: scroll to zoom, drag to pan, double-click centers a node.</div>
+          </div>
+          <div id="cy" class="cy-container rounded-xl border border-white/10"></div>
+        </div>
+
+        <aside class="lg:col-span-3 rounded-2xl glass p-4 space-y-3">
+          <div class="flex items-center gap-2"><span class="tag">Details</span></div>
+          <div id="details">
+            <h3 class="text-lg font-bold">Select a node</h3>
+            <div id="nodeMeta" class="text-sm opacity-90 space-y-2"></div>
+          </div>
+          <hr class="border-white/10"/>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2"><span class="tag">Current Path</span></div>
+              <button id="clearPathBtn" class="btn">Clear</button>
+            </div>
+            <ol id="pathList" class="list-decimal list-inside text-sm opacity-90"></ol>
+          </div>
+          <hr class="border-white/10"/>
+          <div class="space-y-2">
+            <div class="flex items-center gap-2"><span class="tag">Legend</span></div>
+            <ul class="text-xs opacity-80 space-y-1">
+              <li><span class="legend-dot" style="background:#93c5fd"></span>Start</li>
+              <li><span class="legend-dot" style="background:#60a5fa"></span>Interests</li>
+              <li><span class="legend-dot" style="background:#22d3ee"></span>Majors</li>
+              <li><span class="legend-dot" style="background:#fde047"></span>Careers</li>
+              <li><span class="legend-dot" style="background:#fca5a5"></span>Jobs</li>
+              <li><span class="legend-dot" style="background:#a3e635"></span>Related Link</li>
+            </ul>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </header>
+
+  <div id="tooltip" class="rounded-lg p-3 bg-black/80 border border-white/15 text-[12px] leading-snug"></div>
+
+  <script>
+    /* =========================
+       1) EMBEDDED CATALOG (JS)
+       ========================= */
+    const CATALOG = {
+      interests: [
+        { id:'i-coding', label:'Coding & Tech', color:'#60a5fa', desc:'Programming, AI, platforms, cyber.' },
+        { id:'i-electronics', label:'Electronics & IoT', color:'#38bdf8', desc:'Circuits, embedded, robotics hardware.' },
+        { id:'i-bio', label:'Biology & Life Sci', color:'#34d399', desc:'Biotech, genomics, healthcare.' },
+        { id:'i-chem', label:'Chemistry & Materials', color:'#fb7185', desc:'Materials, batteries, polymers.' },
+        { id:'i-earth', label:'Earth & Environment', color:'#f59e0b', desc:'Geology, mining, water, climate.' },
+        { id:'i-space', label:'Space & Physics', color:'#a78bfa', desc:'Aerospace, astrophysics, space data.' },
+        { id:'i-eng', label:'Engineering & Design', color:'#f472b6', desc:'Mech, product, manufacturing.' },
+        { id:'i-math', label:'Mathematics & Logic', color:'#22d3ee', desc:'Math, stats, crypto.' },
+        { id:'i-health', label:'Medicine & Health Tech', color:'#84cc16', desc:'Bioinformatics, public health.' },
+        { id:'i-ux', label:'Product, UX & Data', color:'#f97316', desc:'PM, UX, analytics.' }
+      ],
+      map: {
+        'i-coding': {
+          majors:[
+            { id:'m-cs', label:'Computer Science', degree:'BS/BE CS', skills:['Python','Algorithms','Git','Systems'], hs_courses:['AP CS','Calculus','Physics'],
+              careers:[
+                { id:'c-swe', label:'Software Engineer', skills:['JS','APIs','Databases'], salary_mid:'$145k', growth_pct:'+22%',
+                  jobs:[{id:'j-fe',label:'Frontend Developer',examples:['React/Next UI','Accessibility'],links:[{title:'MDN',url:'https://developer.mozilla.org/'}]},
+                        {id:'j-be',label:'Backend Developer',examples:['Service design','Perf & scaling']},
+                        {id:'j-mobile',label:'Mobile Engineer',examples:['iOS/Android','Flutter/React Native']}],
+                  related:['c-prod','c-ux'] },
+                { id:'c-ml', label:'ML Engineer', skills:['Python','ML','MLOps'], salary_mid:'$165k', growth_pct:'+28%',
+                  jobs:[{id:'j-ml',label:'ML Engineer I'},{id:'j-ds',label:'Data Scientist'},{id:'j-mlops',label:'MLOps Engineer'}],
+                  related:['c-robotics','c-astro-data'] },
+                { id:'c-cyber', label:'Cybersecurity', skills:['Threat modeling','Linux','Cloud Sec'], salary_mid:'$140k', growth_pct:'+31%',
+                  jobs:[{id:'j-soc',label:'SOC Analyst'},{id:'j-pt',label:'Penetration Tester'}], certs:['Security+','OSCP'] }
+              ]},
+            { id:'m-data', label:'Data Science', degree:'BS Data Sci', skills:['Pandas','SQL','Experimentation'], hs_courses:['AP Stats','AP CS','Calculus'],
+              careers:[{ id:'c-data', label:'Data Scientist', salary_mid:'$150k',
+                jobs:[{id:'j-da',label:'Data Analyst'},{id:'j-de',label:'Data Engineer'}], related:['c-astro-data','c-env-analyst'] }]},
+            { id:'m-is', label:'Information Systems', degree:'BIS / BBA-IS', skills:['SQL','Process','ERP'], hs_courses:['CS','Business'],
+              careers:[{ id:'c-prod', label:'Product Manager', salary_mid:'$160k', jobs:[{id:'j-apm',label:'Associate PM'}], related:['c-ux','c-swe'] }]}
+          ]
+        },
+        'i-electronics': {
+          majors:[
+            { id:'m-ece', label:'Electrical & Computer Eng', degree:'BEng ECE', skills:['Embedded C','Signals','FPGA'], hs_courses:['Physics','Calculus'],
+              careers:[
+                {id:'c-embedded',label:'Embedded Engineer',jobs:[{id:'j-firmware',label:'Firmware Engineer'},{id:'j-iot',label:'IoT Engineer'}],related:['c-robotics']},
+                {id:'c-hw',label:'Hardware (VLSI)',jobs:[{id:'j-rtl',label:'RTL / FPGA Engineer'}]}
+              ]},
+            { id:'m-robotics', label:'Robotics', degree:'BEng Robotics', skills:['ROS','Controls','Perception'], hs_courses:['Physics','CS','Calculus'],
+              careers:[{id:'c-robotics',label:'Robotics Engineer',jobs:[{id:'j-robot-tech',label:'Robotics Technician'},{id:'j-autonomy',label:'Autonomy Engineer'}],related:['c-ml','c-aero']}]}]
+        },
+        'i-bio': {
+          majors:[
+            { id:'m-bio', label:'Biology', degree:'BS Biology', skills:['Lab','Stats'], hs_courses:['Bio','Chem'],
+              careers:[{id:'c-bio-research',label:'Research Scientist',jobs:[{id:'j-lab',label:'Research Assistant'}],related:['c-bme','c-bioinfo']}]},
+            { id:'m-bme', label:'Biomedical Engineering', degree:'BEng BME', skills:['CAD','Circuits'], hs_courses:['Physics','Calc'],
+              careers:[{id:'c-bme',label:'Biomedical Engineer',jobs:[{id:'j-med-dev',label:'Medical Device Designer'}],related:['c-bioinfo']}]},
+            { id:'m-biotech', label:'Biotechnology', degree:'BS Biotech', skills:['Wetlab','GMP'], hs_courses:['Bio','Chem'],
+              careers:[{id:'c-bio-tech',label:'Biotech Engineer',jobs:[{id:'j-bio-mfg',label:'Bioprocess Technician'}]}]}
+          ]
+        },
+        'i-chem': {
+          majors:[
+            { id:'m-chem', label:'Chemistry', degree:'BS Chemistry', skills:['Titration','Spectroscopy'], hs_courses:['Chem','Calc'],
+              careers:[{id:'c-chemist',label:'Chemist',jobs:[{id:'j-labtech',label:'Lab Tech'}],related:['c-mateng','c-metallurgy']}]},
+            { id:'m-matsci', label:'Materials Science', degree:'BS MatSci', skills:['Characterization'], hs_courses:['Physics','Chem'],
+              careers:[{id:'c-mateng',label:'Materials Engineer',jobs:[{id:'j-mat',label:'Materials Technologist'}],related:['c-battery','c-metallurgy']}]},
+            { id:'m-met', label:'Metallurgical Eng', degree:'BEng Metallurgy', skills:['Thermo','Process'], hs_courses:['Chem','Physics'],
+              careers:[{id:'c-metallurgy',label:'Metallurgical Engineer',jobs:[{id:'j-met',label:'Metallurgy Technician'}],related:['c-mining','c-env']}]}
+          ]
+        },
+        'i-earth': {
+          majors:[
+            { id:'m-geo', label:'Geology / Geoscience', degree:'BS Geology', skills:['Fieldwork','GIS'], hs_courses:['Earth Sci','Geo'],
+              careers:[{id:'c-geo',label:'Geologist',salary_mid:'$120k',jobs:[{id:'j-core',label:'Core Logger'},{id:'j-explore',label:'Exploration Geologist'}],related:['c-mining','c-env']}]},
+            { id:'m-mining', label:'Mining Engineering', degree:'BEng Mining', skills:['Mine Planning','Simulation'], hs_courses:['Physics','Calculus'],
+              careers:[{id:'c-mining',label:'Mine Engineer',salary_mid:'$135k',
+                jobs:[{id:'j-plan',label:'Mine Planner'},{id:'j-dbe',label:'Drill & Blast Engineer'},{id:'j-ahs',label:'AHS Engineer'}],related:['c-metallurgy','c-env']}]},
+            { id:'m-env', label:'Environmental Engineering', degree:'BEng Env', skills:['EHS','Remediation'], hs_courses:['Chem','Bio'],
+              careers:[{id:'c-env',label:'Environmental Engineer',jobs:[{id:'j-ehs',label:'EHS Specialist'}],related:['c-env-analyst']}]}
+          ]
+        },
+        'i-space': {
+          majors:[
+            { id:'m-aero', label:'Aerospace Engineering', degree:'BEng Aerospace', skills:['Aero','Avionics'], hs_courses:['Phys','Calc'],
+              careers:[
+                {id:'c-aero',label:'Aerospace Engineer',jobs:[{id:'j-flight',label:'Flight Test Engineer'},{id:'j-avionics',label:'Avionics Engineer'}],related:['c-autonomy','c-astro-data']},
+                {id:'c-mission',label:'Mission Analyst',jobs:[{id:'j-mission',label:'Mission Planner'}]}
+              ]},
+            { id:'m-astro', label:'Astrophysics', degree:'BS Astrophysics', skills:['Python','Data'], hs_courses:['Phys','Calc'],
+              careers:[
+                {id:'c-astro',label:'Astrophysicist',jobs:[{id:'j-data-astro',label:'Astronomy Data Analyst'}],related:['c-data']},
+                {id:'c-astro-data',label:'Space Data Scientist',jobs:[{id:'j-sat',label:'Satellite Data Analyst'}],related:['c-data']}
+              ]},
+            { id:'m-phys', label:'Physics', degree:'BS Physics', skills:['Modeling','Simulation'], hs_courses:['Phys','Calc'],
+              careers:[{id:'c-research-phys',label:'Research Physicist',jobs:[{id:'j-labtech',label:'Lab Technician'}]}]}
+          ]
+        },
+        'i-eng': {
+          majors:[
+            { id:'m-mech', label:'Mechanical Engineering', degree:'BEng Mech', skills:['CAD','FEA'], hs_courses:['Phys','Calc'],
+              careers:[
+                {id:'c-mech-design',label:'Product Design Engineer',jobs:[{id:'j-cad',label:'CAD Designer'}],related:['c-prod','c-robotics']},
+                {id:'c-mfg',label:'Manufacturing Engineer',jobs:[{id:'j-mfg',label:'Process Engineer'}]}
+              ]},
+            { id:'m-civil', label:'Civil Engineering', degree:'BEng Civil', skills:['Statics','Structures'], hs_courses:['Phys','Calc'],
+              careers:[{id:'c-struct',label:'Structural Engineer',jobs:[{id:'j-site',label:'Site Engineer'}]}]},
+            { id:'m-ie', label:'Industrial Engineering', degree:'BEng IE', skills:['Simulation','Lean'], hs_courses:['Calc','Stats'],
+              careers:[{id:'c-ops',label:'Operations Engineer',jobs:[{id:'j-ops',label:'Ops Analyst'}],related:['c-prod']}]}
+          ]
+        },
+        'i-math': {
+          majors:[
+            { id:'m-math', label:'Mathematics', degree:'BS Math', skills:['Proofs','Modeling'], hs_courses:['Calc','AP Stats'],
+              careers:[
+                {id:'c-mathres',label:'Mathematician',jobs:[{id:'j-edu',label:'Math Educator'}]},
+                {id:'c-crypto',label:'Cryptography',jobs:[{id:'j-crypto',label:'Crypto Engineer'}],related:['c-cyber']}
+              ]},
+            { id:'m-stats', label:'Statistics', degree:'BS Statistics', skills:['R/Python','A/B'], hs_courses:['AP Stats'],
+              careers:[{id:'c-stat',label:'Statistician',jobs:[{id:'j-analyst',label:'Data Analyst'}],related:['c-data']}]}
+          ]
+        },
+        'i-health': {
+          majors:[
+            { id:'m-bioinfo', label:'Bioinformatics', degree:'BS Bioinformatics', skills:['Python','Genomics'], hs_courses:['Bio','CS'],
+              careers:[{id:'c-bioinfo',label:'Bioinformatics Scientist',jobs:[{id:'j-bioinfo',label:'Bioinfo Analyst'}],related:['c-data','c-bme']}]},
+            { id:'m-publichealth', label:'Public Health', degree:'BS/MPH', skills:['Epidemiology'], hs_courses:['Bio','Stats'],
+              careers:[{id:'c-epi',label:'Epidemiologist',jobs:[{id:'j-epi',label:'Epi Analyst'}],related:['c-data']}]}
+          ]
+        },
+        'i-ux': {
+          majors:[
+            { id:'m-hci', label:'Human-Computer Interaction', degree:'BS HCI', skills:['Figma','Research'], hs_courses:['Art','CS'],
+              careers:[{id:'c-ux',label:'UX Designer / Researcher',jobs:[{id:'j-ux',label:'UX/UI Designer'}],related:['c-prod']}]},
+            { id:'m-biz', label:'Business Analytics / IS', degree:'BBA-BA / BIS', skills:['SQL','Dashboards'], hs_courses:['Stats','CS'],
+              careers:[{id:'c-prod',label:'Product Manager',jobs:[{id:'j-apm',label:'Associate PM'}],related:['c-swe','c-data']}]}
+          ]
+        }
+      }
+    };
+
+    /* =========================
+       2) UTIL + STATE
+       ========================= */
+    let cy, ADDED = new Set(), currentPath = [], focusMode=false;
+    const $ = s => document.querySelector(s);
+    let IDX = new Map();
+
+    const ensure = (cond, msg) => { if(!cond){ console.error(msg); throw new Error(msg); } };
+
+    function hexToRgb(hex){ const m=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex||'#999'); return {r:parseInt(m[1],16),g:parseInt(m[2],16),b:parseInt(m[3],16)};}
+    function rgbToHex({r,g,b}){ const h=v=>('0'+Math.max(0,Math.min(255,Math.round(v))).toString(16)).slice(-2); return `#${h(r)}${h(g)}${h(b)}`;}
+    function mix(a,b,t){ const A=hexToRgb(a),B=hexToRgb(b); return rgbToHex({r:A.r+(B.r-A.r)*t,g:A.g+(B.g-A.g)*t,b:A.b+(B.b-A.b)*t}); }
+    function lighten(hex,t=.25){ return mix(hex,'#ffffff',t); }
+    function darken(hex,t=.18){ return mix(hex,'#000000',t); }
+    function colorFor(base,type){
+      switch(type){
+        case 'interest': return base;
+        case 'major':    return lighten(base,0.25);
+        case 'career':   return mix(base,'#ffd166',0.15);
+        case 'job':      return darken(base,0.18);
+        default:         return base;
+      }
+    }
+
+    function buildIndex(cat){
+      const idx = new Map();
+      (cat.interests||[]).forEach(it=> idx.set(it.id, it));
+      for(const dom of Object.keys(cat.map||{})){
+        (cat.map[dom].majors||[]).forEach(maj=>{
+          idx.set(maj.id, maj);
+          (maj.careers||[]).forEach(car=>{
+            idx.set(car.id, car);
+            (car.jobs||[]).forEach(j=> idx.set(j.id, j));
+          });
+        });
+      }
+      return idx;
+    }
+
+    function entityMetaHtml(data){
+      const meta = Object.assign({}, data, IDX.get(data.id)||{});
+      const type = data.type || 'root';
+
+      const listChips = (arr,label)=> (arr && arr.length)
+        ? `<div class="space-x-1 space-y-1"><span class="opacity-60">${label}:</span> ${arr.map(x=>`<span class="chip">${x}</span>`).join(' ')}</div>` : '';
+      const listBullets = (arr,label)=> (arr && arr.length)
+        ? `<div><div class="opacity-60 mb-1">${label}:</div><ul class="list-disc list-inside space-y-0.5">${arr.map(x=>`<li>${typeof x==='string'?x:(x.label||JSON.stringify(x))}</li>`).join('')}</ul></div>` : '';
+      const linksList = (arr)=> (arr && arr.length)
+        ? `<div><div class="opacity-60 mb-1">Links:</div><ul class="list-disc list-inside space-y-0.5">${arr.map(x=>{
+            if(typeof x==='string') return `<li><a class="underline" href="${x}" target="_blank" rel="noopener">${x}</a></li>`;
+            const url=x.url||x.href||'#', t=x.title||x.label||url;
+            return `<li><a class="underline" href="${url}" target="_blank" rel="noopener">${t}</a></li>`;
+          }).join('')}</ul></div>` : '';
+
+      const rows = [
+        meta.degree ? `<div><span class="opacity-60">Degree:</span> ${meta.degree}</div>` : '',
+        meta.salary_mid ? `<div><span class="opacity-60">Mid Salary:</span> ${meta.salary_mid}</div>` : '',
+        meta.growth_pct ? `<div><span class="opacity-60">Growth:</span> ${meta.growth_pct}</div>` : '',
+        listChips(meta.skills,'Skills'),
+        listChips(meta.hs_courses,'HS Courses'),
+        listChips(meta.certs,'Certifications'),
+        listBullets(meta.examples,'Examples'),
+        linksList(meta.links)
+      ].filter(Boolean).join('');
+
+      const helper = type==='interest'
+        ? 'Click to reveal recommended majors.'
+        : type==='major' ? 'Click to reveal connected careers.'
+        : type==='career' ? 'Click to reveal example jobs.'
+        : type==='job' ? 'Example entry-level title or specialization.' : '';
+
+      return `
+        <div class="space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="chip" style="background:#fff2; border-color:#fff3">${type}</span>
+            ${meta.cluster ? `<span class="chip" style="background:#fff2; border-color:#fff3">${meta.cluster}</span>`:''}
+          </div>
+          <div class="text-base font-semibold">${meta.label||data.label}</div>
+          ${meta.desc ? `<p class="opacity-80">${meta.desc}</p>` : ''}
+          ${rows}
+          <div class="text-xs opacity-70">${helper}</div>
+        </div>`;
+    }
+
+    /* =========================
+       3) GRAPH
+       ========================= */
+    function initGraph(){
+      ensure(Array.isArray(CATALOG.interests) && CATALOG.interests.length>0, 'CATALOG.interests missing/empty');
+      ensure(CATALOG.map && typeof CATALOG.map==='object', 'CATALOG.map missing');
+
+      cy = cytoscape({
+        container: document.getElementById('cy'),
+        wheelSensitivity: 0.2, pixelRatio: 1.0,
+        style: [
+          { selector:'node', style:{
+              'background-color': ele=> ele.data('color')||'#94a3b8',
+              'label':'data(label)', 'text-wrap':'wrap','text-max-width':160,
+              'font-weight':'700','font-size':'12px','color':'#0b0f17',
+              'text-background-color':'#e5f0ff','text-background-opacity':0.95,
+              'text-background-shape':'round-rectangle','text-background-padding':'6px',
+              'border-width':2,'border-color':'#0b0f17'
+          }},
+          { selector:'node[type="interest"]', style:{ 'shape':'round-rectangle' }},
+          { selector:'node[type="major"]',    style:{ 'shape':'round-rectangle' }},
+          { selector:'node[type="career"]',   style:{ 'shape':'ellipse' }},
+          { selector:'node[type="job"]',      style:{ 'shape':'ellipse' }},
+          { selector:'edge', style:{ 'line-color':'#6b7280','width':2,'target-arrow-color':'#6b7280','target-arrow-shape':'triangle','curve-style':'bezier'}},
+          { selector:'edge[type="related"]', style:{ 'line-style':'dashed','line-color':'#a3e635','target-arrow-color':'#a3e635'}},
+          { selector:'.faded', style:{ 'opacity':0.25 }},
+          { selector:'.search-hit', style:{ 'border-color':'#22d3ee','border-width':4 }},
+          { selector:'node:selected', style:{ 'border-color':'#0ea5e9','border-width':4 }}
+        ],
+        elements: [],
+        layout: { name:'dagre', rankDir:'LR', nodeSep:40, edgeSep:10, rankSep:60, padding:20, animate:true, animationDuration:400 }
+      });
+
+      // root + interests
+      const root='root';
+      cy.add({ group:'nodes', data:{ id:root, label:'Start Here', type:'root', color:'#93c5fd'} });
+      ADDED.add(root);
+
+      CATALOG.interests.forEach(it=>{
+        cy.add({ group:'nodes', data:{ id:it.id, label:it.label, type:'interest', cluster: it.id, color: colorFor(it.color||'#f59e0b','interest') } });
+        cy.add({ group:'edges', data:{ id:`e-${root}-${it.id}`, source:root, target:it.id } });
+        ADDED.add(it.id);
+      });
+
+      runLayout($('#layoutSelect').value || 'dagre');
+
+      // interactions
+      cy.on('tap','node',(evt)=>{
+        const node = evt.target;
+        if(evt.originalEvent.shiftKey) collapse(node);
+        else{
+          revealNext(node); selectNode(node); updatePath(node);
+          if(focusMode) applyFocus(node); else clearFocus();
+        }
+      });
+
+      const tooltip = document.getElementById('tooltip');
+      cy.on('mouseover','node',(evt)=>{
+        const n=evt.target, p=n.renderedPosition();
+        tooltip.innerHTML = entityMetaHtml(n.data());
+        tooltip.style.display='block';
+        tooltip.style.left=(p.x+20)+'px'; tooltip.style.top=(p.y+20)+'px';
+      });
+      cy.on('mouseout','node',()=> tooltip.style.display='none');
+      cy.on('dbltap','node',(evt)=>{ cy.center(evt.target); cy.fit(evt.target, 100); });
+
+      document.addEventListener('keydown',(e)=>{
+        const dk=(e.key.toLowerCase()==='k' && (e.ctrlKey||e.metaKey));
+        if(dk){ e.preventDefault(); $('#searchInput').focus(); $('#searchInput').select(); }
+        if(e.key==='f'||e.key==='F') toggleFocus();
+        if(e.key==='e'||e.key==='E'){ const s=cy.$('node:selected'); if(s.length) revealNext(s[0]); }
+        if(e.key==='c'||e.key==='C'){ const s=cy.$('node:selected'); if(s.length) collapse(s[0]); }
+      });
+    }
+
+    function addChildren(arr, type, srcId){
+      if(!arr) return;
+      const src = cy.$(`#${srcId}`)[0];
+      const cluster = src?.data('cluster') || (src?.data('type')==='interest' ? srcId : undefined);
+      const base = (CATALOG.interests.find(i=>i.id===cluster)||{}).color || src?.data('color') || '#f59e0b';
+
+      arr.forEach(obj=>{
+        if(ADDED.has(obj.id)) return;
+        const meta = IDX.get(obj.id) || obj;
+        cy.add({ group:'nodes', data:{
+          id:obj.id,label:obj.label||meta.label,type,cluster,
+          desc:meta.desc,degree:meta.degree,salary_mid:meta.salary_mid,growth_pct:meta.growth_pct,
+          skills:meta.skills,hs_courses:meta.hs_courses,certs:meta.certs,examples:meta.examples,links:meta.links,
+          color: colorFor(base,type)
+        }});
+        cy.add({ group:'edges', data:{ id:`e-${srcId}-${obj.id}`, source:srcId, target:obj.id }});
+        ADDED.add(obj.id);
+
+        if(obj.related && type==='career'){
+          obj.related.forEach(rid=>{ if(ADDED.has(rid)) cy.add({ group:'edges', data:{ id:`rel-${obj.id}-${rid}`, source:obj.id, target:rid, type:'related' }}); });
+        }
+      });
+    }
+
+    function revealNext(node){
+      const id=node.id(), type=node.data('type');
+      if(type==='interest'){
+        const bucket = CATALOG.map[id];
+        if(!bucket){ console.warn('No bucket for interest', id); return; }
+        addChildren(bucket.majors,'major',id);
+      }
+      if(type==='major'){
+        const k=Object.keys(CATALOG.map).find(k=> (CATALOG.map[k].majors||[]).some(m=>m.id===id));
+        if(!k){ console.warn('Major not in map', id); return; }
+        const m=(CATALOG.map[k].majors||[]).find(mm=>mm.id===id);
+        addChildren(m.careers,'career',id);
+      }
+      if(type==='career'){
+        for(const k of Object.keys(CATALOG.map)){
+          for(const m of CATALOG.map[k].majors||[]){
+            const c=(m.careers||[]).find(cc=> cc.id===id);
+            if(c) addChildren(c.jobs,'job',id);
+          }
+        }
+      }
+      runLayout($('#layoutSelect').value || 'dagre');
+    }
+
+    function runLayout(kind){
+      if(!cy) return;
+      let opts;
+      if(kind==='dagre'){
+        try{ opts = { name:'dagre', rankDir:'LR', nodeSep:40, edgeSep:10, rankSep:60, padding:20, animate:true, animationDuration:400 }; }
+        catch{ opts = { name:'breadthfirst', directed:true, spacingFactor:1.15, padding:20 }; }
+      } else if(kind==='cose'){
+        opts = { name:'cose', animate:true, animationDuration:300, nodeOverlap:8 };
+      } else {
+        opts = { name:'breadthfirst', directed:true, spacingFactor:1.15, padding:20 };
+      }
+      cy.layout(opts).run();
+    }
+
+    function collapse(node){
+      const id = node.id();
+      const toRemove = cy.elements().bfs({ root:`#${id}`, directed:true }).path.filter(el => el.isNode() && el.id()!==id);
+      toRemove.remove();
+      toRemove.forEach(n=> ADDED.delete(n.id()));
+      runLayout($('#layoutSelect').value || 'dagre');
+      selectNode(node);
+    }
+
+    function expandAll(){
+      let before, after;
+      do{
+        before = ADDED.size;
+        cy.nodes().forEach(n=> revealNext(n));
+        after = ADDED.size;
+      } while(after>before);
+    }
+    function collapseAll(){
+      const keep = new Set(['root', ...(CATALOG.interests||[]).map(i=> i.id)]);
+      cy.nodes().forEach(n=>{ if(!keep.has(n.id())) n.remove(); });
+      ADDED = new Set(Array.from(keep));
+      runLayout($('#layoutSelect').value || 'dagre');
+      currentPath = []; renderPath();
+      $('#nodeMeta').innerHTML = '';
+    }
+
+    function updatePath(node){
+      let cur=node; const seq=[];
+      while(cur && cur.id()!=='root'){
+        seq.push(cur);
+        const inc = cur.incomers('node');
+        cur = inc[0];
+      }
+      seq.push(cy.$('#root'));
+      seq.reverse();
+      currentPath = seq.map(n=> ({ id:n.id(), label:n.data('label'), type:n.data('type')||'root' }));
+      renderPath();
+    }
+    function renderPath(){ $('#pathList').innerHTML = currentPath.map(n=> `<li>${n.label} <span class="opacity-60">(${n.type})</span></li>`).join(''); }
+    function applyFocus(node){
+      cy.elements().addClass('faded');
+      const neighborhood = node.closedNeighborhood();
+      neighborhood.removeClass('faded');
+      let cur=node; while(cur && cur.id()!=='root'){ const inc = cur.incomers(); inc.removeClass('faded'); cur = inc.nodes()[0]; }
+    }
+    function clearFocus(){ cy.elements().removeClass('faded'); }
+    function toggleFocus(){ focusMode = !focusMode; const sel=cy.$('node:selected'); if(focusMode && sel.length) applyFocus(sel[0]); else clearFocus(); }
+
+    function clearSearch(){ cy && cy.elements().removeClass('search-hit'); }
+    function searchNodes(q){
+      if(!cy) return;
+      clearSearch(); if(!q) return;
+      const hits = cy.nodes().filter(n=> (n.data('label')||'').toLowerCase().includes(q.toLowerCase()));
+      hits.addClass('search-hit');
+      if(hits.length){ cy.center(hits[0]); cy.fit(hits[0], 120); }
+    }
+
+    /* =========================
+       4) BOOT
+       ========================= */
+    document.addEventListener('DOMContentLoaded',()=>{
+      if(window.cytoscape && window.cytoscape.use && window.cytoscapeDagre){
+        try{ window.cytoscape.use(window.cytoscapeDagre); }catch(e){ console.warn('dagre registration failed', e); }
+      }
+      // Build index once the catalog is present
+      IDX = buildIndex(CATALOG);
+
+      initGraph();
+
+      // UI hooks
+      $('#resetGraphBtn').onclick = ()=>{ cy.destroy(); ADDED.clear(); currentPath=[]; initGraph(); };
+      $('#expandAllBtn').onclick = ()=> expandAll();
+      $('#collapseAllBtn').onclick = ()=> collapseAll();
+      $('#layoutSelect').onchange = (e)=> runLayout(e.target.value);
+      $('#clearPathBtn').onclick = ()=>{ currentPath=[]; renderPath(); clearFocus(); };
+      $('#clearSearchBtn').onclick = ()=>{ $('#searchInput').value=''; clearSearch(); };
+      $('#searchInput').addEventListener('input', (e)=> searchNodes(e.target.value.trim()));
+      $('#exportPNGBtn').onclick = ()=>{ const dataUrl = cy.png({ full:true, scale:2 }); const a=document.createElement('a'); a.href=dataUrl; a.download='keyvoid_stem_map.png'; a.click(); };
+
+      // shortcut
+      document.addEventListener('keydown',(e)=>{
+        if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); $('#searchInput').focus(); $('#searchInput').select(); }
+      });
+    });
+
+    function selectNode(node){ $('#nodeMeta').innerHTML = entityMetaHtml(node.data()); }
+  </script>
+</body>
+</html>
